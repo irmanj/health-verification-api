@@ -283,3 +283,31 @@ def test_bpjs_not_registered():
     assert response.status_code == 200
     assert response.json()["bpjs_registered"] is False
     assert response.json()["patient_id"] == "2"
+
+def test_get_verification_request_success():
+    create_response = client.post(
+        "/verification-requests",
+        json={
+            "patient_id": "1",
+            "purpose": "Testing GET endpoint"
+        }
+    )
+
+    request_id = create_response.json()["id"]
+
+    response =  client.get(
+        f"/verification-requests/{request_id}"
+    )
+
+    assert response.status_code == 200
+    assert response.json()["id"] == request_id
+    assert response.json()["patient_id"] == "1"
+    assert response.json()["purpose"] == "Testing GET endpoint"
+
+def test_get_verification_request_not_found():
+    response = client.get(
+        "/verification-requests/id-yang-tidak-ada"
+    )
+
+    assert response.status_code == 404
+    assert response.json()["detail"] == "Request not found"

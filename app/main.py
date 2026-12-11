@@ -216,3 +216,18 @@ def verify_bpjs(
             else "Patient is not registered with BPJS"
         ),
     }
+
+@app.get(
+    "/verification-requests/{request_id}",
+    response_model=VerificationRequestResponse
+)
+def get_verification_request(
+    request_id: str,
+    db: Session = Depends(get_db),
+):
+    verification = db.get(models.VerificationRequest, request_id)
+
+    if verification is None:
+        raise HTTPException(status_code=404, detail="Request not found")
+
+    return verification
