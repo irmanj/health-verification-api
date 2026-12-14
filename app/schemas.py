@@ -3,6 +3,7 @@ from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field
 
 class VerificationRequestCreate(BaseModel):
+  model_config = ConfigDict(str_strip_whitespace=True)
   patient_id: str = Field(min_length=1, max_length=100)
   purpose: str = Field(min_length=5)
 

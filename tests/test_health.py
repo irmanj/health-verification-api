@@ -311,3 +311,25 @@ def test_get_verification_request_not_found():
 
     assert response.status_code == 404
     assert response.json()["detail"] == "Request not found"
+
+def test_create_verification_request_rejects_blank_patient_id():
+    response = client.post(
+        "/verification-requests",
+        json={
+            "patient_id": " ",
+            "purpose": "Testing validation"
+        }
+    )
+
+    assert response.status_code == 422
+
+def test_create_verification_request_rejects_short_purpose():
+    response = client.post(
+        "/verification-requests",
+        json={
+            "patient_id": "1",
+            "purpose": "abc"
+        }
+    )
+
+    assert response.status_code == 422
