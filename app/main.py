@@ -272,3 +272,30 @@ def update_verification_request(
             status_code=500,
             detail="Failed to update verification request",
         )
+
+@app.delete("/verification-requests/{request_id}")
+def delete_verification_request(
+    request_id: str,
+    db: Session = Depends(get_db),
+):
+    verification = db.get(models.VerificationRequest, request_id)
+
+    if verification is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Request not found",
+        )
+
+    try:
+        db.delete(verification)
+        db.commit()
+        return {
+            "message": "Verification request deleted successfully"
+        }
+    except SQLAlchemyError:
+        db.rollback()
+        logger.exception("Failed to delete verification request")
+        raise HTTPException(
+            status_code=500,
+            detail="Failed to delete verification request",
+        )

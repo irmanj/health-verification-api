@@ -365,3 +365,39 @@ def test_update_verification_request_not_found():
 
     assert response.status_code == 404
     assert response.json()["detail"] == "Request not found"
+
+# test berhasil menghapus request
+def test_delete_verification_request_success():
+    create_response = client.post(
+        "/verification-requests",
+        json={
+            "patient_id": "1",
+            "purpose": "Testing delete endpoint"
+        }
+    )
+
+    request_id = create_response.json()["id"]
+
+    response = client.delete(
+        f"/verification-requests/{request_id}"
+    )
+
+    assert response.status_code == 200
+    assert response.json()["message"] == (
+        "Verification request deleted successfully"
+    )
+
+    get_response = client.get(
+        f"/verification-requests/{request_id}"
+    )
+
+    assert get_response.status_code == 404
+
+# test menghapus request yang tidak ditemukan
+def test_delete_verification_request_not_found():
+    response = client.delete(
+        "/verification-requests/id-yang-tidak-ada"
+    )
+
+    assert response.status_code == 404
+    assert response.json()["detail"] == "Request not found"
