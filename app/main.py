@@ -1,5 +1,8 @@
+import logging
 import hashlib
 import secrets
+
+from datetime import datetime, timezone, timedelta
 
 from fastapi import Depends, FastAPI, HTTPException, status
 from sqlalchemy.exc import SQLAlchemyError
@@ -14,7 +17,7 @@ from app.schemas import (
     OTPVerifyCreate,
 )
 
-from datetime import datetime, timezone, timedelta
+logger = logging.getLogger(__name__)
 
 Base.metadata.create_all(bind=engine)
 
@@ -88,9 +91,9 @@ def submit_consent(
         db.commit()
         db.refresh(verification)
         return verification
-    except SQLAlchemyError as e:
+    except SQLAlchemyError:
         db.rollback()
-        print("DATABASE ERROR:", repr(e))
+        logger.exception("Failed to save consent")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to save verification request",
@@ -131,6 +134,7 @@ def generate_otp(
         }
     except SQLAlchemyError:
         db.rollback()
+        logger.exception("Failed to generate OTP")
         raise HTTPException(
             status_code=500,
             detail="Failed to generate OTP",
@@ -173,7 +177,11 @@ def verify_otp(
         return {"message": "OTP verified successfully"}
     except SQLAlchemyError:
         db.rollback()
-        raise HTTPException(status_code=500, detail="Failed to verify OTP")
+        logger.exception("Failed to verify OTP")
+        raise HTTPException(
+            status_code=500, 
+            detail="Failed to verify OTP"
+        )
 
 @app.post("/verification-requests/{request_id}/verify-bpjs")
 def verify_bpjs(
@@ -200,6 +208,7 @@ def verify_bpjs(
         db.refresh(verification)
     except SQLAlchemyError:
         db.rollback()
+        logger.exception("Failed to save BPJS verification result")
         raise HTTPException(
             status_code=500,
             detail="Failed to save BPJS verification result",
