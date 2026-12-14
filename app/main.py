@@ -13,6 +13,7 @@ from app.database import Base, engine, get_db
 from app.schemas import (
     VerificationRequestCreate,
     VerificationRequestResponse,
+    VerificationRequestUpdate,
     ConsentDecisionCreate,
     OTPVerifyCreate,
 )
@@ -240,3 +241,34 @@ def get_verification_request(
         raise HTTPException(status_code=404, detail="Request not found")
 
     return verification
+
+@app.put(
+    "/verification-requests/{request_id}",
+    response_model=VerificationRequestResponse,
+)
+def update_verification_request(
+    request_id: str,
+    request: VerificationRequestUpdate,
+    db: Session = Depends(get_db),
+):
+    verification = db.get(models.VerificationRequest, request_id)
+
+    if verification is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Request not found",
+        )
+
+    verification.purpose = request.purpose
+
+    try:
+        db.commit()
+        db.refresh(verification)
+        return verification
+    except SQLAlchemyError:
+        db.rollback()
+        logger.exception("Failed to update verification request")
+        raise HTTPException(
+            status_code=500,
+            detail="Failed to update verification request",
+        )

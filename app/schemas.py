@@ -7,6 +7,9 @@ class VerificationRequestCreate(BaseModel):
   patient_id: str = Field(min_length=1, max_length=100)
   purpose: str = Field(min_length=5)
 
+class VerificationRequestUpdate(BaseModel):
+  model_config = ConfigDict(str_strip_whitespace=True)  
+  purpose: str = Field(min_length=5, max_length=500)
 class VerificationRequestResponse(BaseModel):
   model_config = ConfigDict(from_attributes=True)
 

@@ -333,3 +333,35 @@ def test_create_verification_request_rejects_short_purpose():
     )
 
     assert response.status_code == 422
+
+def test_update_verification_request_success():
+    create_response = client.post(
+        "/verification-requests",
+        json={
+            "patient_id": "1",
+            "purpose": "Original verification purpose"
+        }
+    )
+
+    request_id = create_response.json()["id"]
+
+    response = client.put(
+        f"/verification-requests/{request_id}",
+        json={
+            "purpose": "Updated verification purpose"
+        }
+    )
+
+    assert response.status_code == 200
+    assert response.json()["purpose"] == "Updated verification purpose"
+
+def test_update_verification_request_not_found():
+    response = client.put(
+        "/verification-requests/id-yang-tidak-ada",
+        json={
+            "purpose": "Updated verification purpose"
+        }
+    )
+
+    assert response.status_code == 404
+    assert response.json()["detail"] == "Request not found"
