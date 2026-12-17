@@ -4,7 +4,7 @@ import secrets
 
 from datetime import datetime, timezone, timedelta
 
-from fastapi import Depends, FastAPI, HTTPException, status
+from fastapi import Depends, FastAPI, HTTPException, Query, status
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
@@ -241,6 +241,33 @@ def get_verification_request(
         raise HTTPException(status_code=404, detail="Request not found")
 
     return verification
+
+@app.get(
+        "/verification-requests",
+        response_model=list[VerificationRequestResponse]
+)
+def list_verification_requests(
+    skip: int = Query(default=0, ge=0),
+    limit: int = Query(default=10, ge=1, le=100),
+    request_status: str | None = Query(default=None, alias="status"),
+    db: Session = Depends(get_db),
+):
+    query = db.query(models.VerificationRequest)
+
+    if request_status:
+        query = query.filter(
+            models.VerificationRequest.status == request_status
+        )
+
+    verification_requests = (
+        query
+        .order_by(models.VerificationRequest.created_at.desc())
+        .offset(skip)
+        .limit(limit)
+        .all()
+    )
+
+    return verification_requests
 
 @app.put(
     "/verification-requests/{request_id}",

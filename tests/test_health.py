@@ -401,3 +401,53 @@ def test_delete_verification_request_not_found():
 
     assert response.status_code == 404
     assert response.json()["detail"] == "Request not found"
+
+# test mengambil daftar verification request
+def test_list_verification_requests():
+    client.post(
+        "/verification-requests",
+        json={
+            "patient_id": "1",
+            "purpose": "Testing list endpoint"
+        }
+    )
+
+    response = client.get("/verification-requests")
+
+    assert response.status_code == 200
+    assert len(response.json()) >= 1
+
+def test_list_verification_requests_pagination():
+    for i in range(3):
+        client.post(
+            "/verification-requests",
+            json={
+                "patient_id": str(i + 1),
+                "purpose": "Testing pagination"
+            }
+        )
+
+    response = client.get(
+        "/verification-requests?skip=0&limit=2"
+    )
+
+    assert response.status_code == 200
+    assert len(response.json()) == 2
+
+def test_list_verification_requests_filter_status():
+    client.post(
+        "/verification-requests",
+        json={
+            "patient_id": "1",
+            "purpose": "Testing status filter"
+        }
+    )
+
+    response = client.get(
+        "/verification-requests?status=PENDING_CONSENT"
+    )
+
+    assert response.status_code == 200
+
+    for item in response.json():
+        assert item["status"] == "PENDING_CONSENT"
